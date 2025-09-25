@@ -1,5 +1,6 @@
 using Jiper.RavenDB.DependencyInjection;
 using Jiper.RavenDB.SampleApp.DotNet8.Components;
+using Jiper.RavenDB.SampleApp.DotNet8.Model;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,7 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddRavenDB();
+builder.Services.AddRavenDB(options =>
+{
+    options.BeforeInitializeDocumentStore = store =>
+    {
+        store.Conventions.FindCollectionName = CollectionNameStrategy.PluralizeFromType;
+    };
+});
 
 var app = builder.Build();
 

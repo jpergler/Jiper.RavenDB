@@ -41,7 +41,17 @@ public static class RavenDBSetup
                 Certificate = certificate
             };
 
+            if (options.BeforeInitializeDocumentStore != null)
+            {
+                options.BeforeInitializeDocumentStore(store);
+            }
+
             store.Initialize();
+
+            if (options.AfterInitializeDocumentStore != null)
+            {
+                options.AfterInitializeDocumentStore(store);
+            }
 
             return store;
         });
