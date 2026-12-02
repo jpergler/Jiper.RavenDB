@@ -1,4 +1,3 @@
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Raven.Client.Documents;
@@ -27,12 +26,7 @@ public static class RavenDBSetup
         {
             var options = x.GetRequiredService<IOptions<RavenDBOptions>>().Value;
 
-            X509Certificate2? certificate = null;
-
-            if (!string.IsNullOrWhiteSpace(options.Certificate))
-            {
-                certificate = CertificateLoader.LoadCertificate(options.Certificate, options.CertificatePassword);
-            }
+            var certificate = CertificateLoader.Load(options, x);
 
             var store = new DocumentStore
             {
