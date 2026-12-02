@@ -19,6 +19,40 @@ builder.Services.AddRavenDB(options =>
 }
 ```
 
+## Document sessions
+
+`AddRavenDB()` registers only the `IDocumentStore` singleton. Sessions are opt-in, with the lifetime in the method name:
+
+```csharp
+builder.Services.AddRavenDB()
+    .AddScopedAsyncSession();      // IAsyncDocumentSession, one per request / scope
+```
+
+| Method | Service | Lifetime |
+| --- | --- | --- |
+| `AddScopedAsyncSession` | `IAsyncDocumentSession` | Scoped |
+| `AddTransientAsyncSession` | `IAsyncDocumentSession` | Transient |
+| `AddScopedSession` | `IDocumentSession` | Scoped |
+| `AddTransientSession` | `IDocumentSession` | Transient |
+
+- There is no singleton variant, sessions are not thread-safe.
+- Each session type can be registered only once (scoped or transient).
+- The session is disposed with its scope. `SaveChanges` / `SaveChangesAsync` is up to the application.
+- In Blazor Server a scope lives as long as the circuit, so prefer opening short-lived sessions from `IDocumentStore` in interactive components.
+
+Each method accepts an optional callback to customize RavenDB `SessionOptions`; it receives the scoped `IServiceProvider`:
+
+```csharp
+builder.Services.AddRavenDB()
+    .AddScopedAsyncSession((serviceProvider, sessionOptions) =>
+    {
+        sessionOptions.Database = serviceProvider.GetRequiredService<ITenant>().Database;
+        sessionOptions.NoTracking = true;
+    });
+```
+
+Store-wide defaults (e.g. `MaxNumberOfRequestsPerSession`, `UseOptimisticConcurrency`) belong to `store.Conventions` in `BeforeInitializeDocumentStore`.
+
 ## Client certificate
 
 Configure at most one of these keys:

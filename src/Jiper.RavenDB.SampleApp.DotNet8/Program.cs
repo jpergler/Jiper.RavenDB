@@ -1,6 +1,8 @@
 using Jiper.RavenDB.DependencyInjection;
 using Jiper.RavenDB.SampleApp.DotNet8.Components;
 using Jiper.RavenDB.SampleApp.DotNet8.Model;
+using Raven.Client.Documents;
+using Raven.Client.Documents.Session;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +16,8 @@ builder.Services.AddRavenDB(options =>
     {
         store.Conventions.FindCollectionName = CollectionNameStrategy.PluralizeFromType;
     };
-});
+})
+.AddScopedAsyncSession();
 
 var app = builder.Build();
 
@@ -30,6 +33,10 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 app.UseAntiforgery();
+
+// Scoped session injected per HTTP request
+app.MapGet("/api/sample-documents", async (IAsyncDocumentSession session) =>
+    await session.Query<SampleDocument>().ToListAsync());
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
