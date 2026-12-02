@@ -6,18 +6,20 @@ namespace Jiper.RavenDB.DependencyInjection;
 
 public static class RavenDBSetup
 {
-    public static void AddRavenDB(this IServiceCollection services)
+    public static IRavenDBBuilder AddRavenDB(this IServiceCollection services)
     {
-        services.AddRavenDB(options => { });
+        return services.AddRavenDB(options => { });
     }
 
-    public static void AddRavenDB(this IServiceCollection services, Action<RavenDBOptions> configureRavenOptions)
+    public static IRavenDBBuilder AddRavenDB(this IServiceCollection services, Action<RavenDBOptions> configureRavenOptions)
     {
         services.AddOptions();
         services.Configure(configureRavenOptions);
         services.ConfigureOptions<ConfigureRavenDBOptions>();
 
         services.AddRavenStore();
+
+        return new RavenDBBuilder(services);
     }
 
     private static void AddRavenStore(this IServiceCollection services)
