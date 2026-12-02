@@ -18,5 +18,21 @@ public class ConfigureRavenDBOptions(IConfiguration configuration) : IConfigureO
         {
             throw new Exception("RavenDB database is not configured");
         }
+
+        var certificateSources = new (string Name, string? Value)[]
+            {
+                (nameof(RavenDBOptions.Certificate), options.Certificate),
+                (nameof(RavenDBOptions.CertificatePath), options.CertificatePath),
+                (nameof(RavenDBOptions.CertificateThumbprint), options.CertificateThumbprint)
+            }
+            .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+            .Select(x => $"RavenDB:{x.Name}")
+            .ToList();
+
+        if (certificateSources.Count > 1)
+        {
+            throw new Exception(
+                $"RavenDB client certificate is configured more than once ({string.Join(", ", certificateSources)}). Use only one of them.");
+        }
     }
 }
